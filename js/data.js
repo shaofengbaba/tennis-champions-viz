@@ -1,0 +1,21 @@
+const names=['player_summary','player_year_matrix','player_matches','slam_entries','rivalry_matches','player_year_surface','player_year_tournament'];
+const numeric=new Set('player_id opponent_id winner_id loser_id year player_age age win slam_titles slam_entries played_matches wins losses rank_mean ace_rate serve_win_rate win_rate slam_win_rate slam_played_matches slam_wins recorded_matches player_rank ace svpt 1stWon 2ndWon first_year last_year peak_3yr_titles first_title_age last_title_age'.split(' '));
+const bools=new Set(['played','slam','slam_title','title','observed_season']);
+export function parseRow(row){for(const key of Object.keys(row)){const v=row[key];if(numeric.has(key))row[key]=v.trim()===''?null:Number(v);else if(bools.has(key))row[key]=v.toLowerCase()==='true'||v==='1';}if(row.tourney_name==='Us Open')row.tourney_name='US Open';return row;}
+export async function loadData(){const pairs=await Promise.all(names.map(name=>new Promise((resolve,reject)=>d3.csv(`data/${name}.csv`,parseRow,(error,rows)=>error?reject(error):resolve([name,rows])))));const data=Object.fromEntries(pairs);data.players=data.player_summary;data.matches=data.player_matches;data.entries=data.slam_entries;data.rivalries=data.rivalry_matches;data.matrix=data.player_year_matrix;data.byId=new Map(data.players.map(p=>[p.player_id,p]));return data;}
+export const short=p=>p.player_name.split(' ').at(-1);
+export const palette=['#996023','#795297','#246b99','#a44334','#187458','#537038','#925483'];
+export const color=(data,id)=>palette[data.players.findIndex(p=>p.player_id===id)];
+export const generation=(data,id)=>{const i=data.players.findIndex(p=>p.player_id===id);return i<2?0:i<5?1:2;};
+export const inYears=(r,s)=>r.year>=s.yearFrom&&r.year<=s.yearTo;
+export const ageOf=r=>Math.floor(r.player_age??r.age);
+export const inAge=(r,s)=>s.age==null||ageOf(r)===s.age;
+export const ratio=(a,b)=>b>0?a/b:null;
+export const pct=v=>v==null?'NA':`${(v*100).toFixed(1)}%`;
+export function matchesFilter(r,s){return (s.scope==='all'||r.slam)&&(s.surface==='all'||r.surface===s.surface)&&(s.tournament==='all'||r.tourney_name===s.tournament);}
+export function entriesFilter(r,s){return (s.surface==='all'||r.surface===s.surface)&&(s.tournament==='all'||r.tourney_name===s.tournament);}
+export function counts(rows,entries){const played=rows.filter(r=>r.played),wins=d3.sum(played,r=>r.win),rank=rows.filter(r=>r.player_rank!=null),ace=rows.filter(r=>r.status==='completed'&&r.ace!=null&&r.svpt>0),serve=rows.filter(r=>r.status==='completed'&&r['1stWon']!=null&&r['2ndWon']!=null&&r.svpt>0),titles=entries.filter(r=>r.title).length;const a=d3.sum(ace,r=>r.ace),ad=d3.sum(ace,r=>r.svpt),sw=d3.sum(serve,r=>r['1stWon']+r['2ndWon']),sd=d3.sum(serve,r=>r.svpt);return {played:played.length,wins,titles,entries:entries.length,win:ratio(wins,played.length),ace:ratio(a,ad),serve:ratio(sw,sd),rank:ratio(d3.sum(rank,r=>r.player_rank),rank.length),efficiency:ratio(titles,entries.length),aceN:ace.length,serveN:serve.length,rankN:rank.length};}
+export function metricLabel(m){return {titles:'Grand Slam titles',win:'Match win rate',ace:'Ace rate',serve:'Service points won',rank:'Mean match rank',efficiency:'Slam title efficiency'}[m];}
+export function formatMetric(m,v){return v==null?'NA':m==='titles'?String(v):m==='rank'?v.toFixed(1):pct(v);}
+export function activePlayers(data,s){return s.selected.length?data.players.filter(p=>s.selected.includes(p.player_id)):data.players;}
+export function matrixCells(data,s){const time=r=>s.timeMode==='year'?r.year:ageOf(r);const domain=s.timeMode==='year'?d3.range(1986,2025):d3.range(15,Math.max(...data.matches.map(ageOf))+1);const out=[];for(const p of data.players){const raw=data.matches.filter(r=>r.player_id===p.player_id),entry=data.entries.filter(r=>r.player_id===p.player_id);for(const x of domain){const all=raw.filter(r=>time(r)===x&&(s.timeMode==='year'||inYears(r,s)));const e=entry.filter(r=>time(r)===x&&(s.timeMode==='year'||inYears(r,s))&&entriesFilter(r,s));const rows=all.filter(r=>matchesFilter(r,s));const c=counts(rows,e);let status=!all.length?'no_record':s.metric==='titles'?(!e.length?'no_entry':c.titles?'value':'zero'):!rows.length?'no_entry':c[s.metric]==null?'missing':'value';out.push({p,x,c,status,value:status==='value'||status==='zero'?c[s.metric]:null});}}return {domain,cells:out};}
