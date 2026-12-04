@@ -4,7 +4,7 @@ const bools=new Set(['played','slam','slam_title','title','observed_season']);
 export function parseRow(row){for(const key of Object.keys(row)){const v=row[key];if(numeric.has(key))row[key]=v.trim()===''?null:Number(v);else if(bools.has(key))row[key]=v.toLowerCase()==='true'||v==='1';}if(row.tourney_name==='Us Open')row.tourney_name='US Open';return row;}
 export async function loadData(){const pairs=await Promise.all(names.map(name=>new Promise((resolve,reject)=>d3.csv(`data/${name}.csv`,parseRow,(error,rows)=>error?reject(error):resolve([name,rows])))));const data=Object.fromEntries(pairs);data.players=data.player_summary;data.matches=data.player_matches;data.entries=data.slam_entries;data.rivalries=data.rivalry_matches;data.matrix=data.player_year_matrix;data.byId=new Map(data.players.map(p=>[p.player_id,p]));return data;}
 export const short=p=>p.player_name.split(' ').at(-1);
-export const palette=['#996023','#795297','#246b99','#a44334','#187458','#537038','#925483'];
+export const palette=['#9a5c34','#78618d','#315f83','#ad4c39','#236c62','#65763e','#95526e'];
 export const color=(data,id)=>palette[data.players.findIndex(p=>p.player_id===id)];
 export const generation=(data,id)=>{const i=data.players.findIndex(p=>p.player_id===id);return i<2?0:i<5?1:2;};
 export const inYears=(r,s)=>r.year>=s.yearFrom&&r.year<=s.yearTo;
