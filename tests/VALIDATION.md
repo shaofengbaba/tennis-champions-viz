@@ -22,3 +22,21 @@
 
 ## Not yet verified
 Actual network-served module/CSV requests, real GitHub Pages deployment, cross-browser behavior, full accessibility audit, independent ATP official record validation, teammate's code review. Local HTTP navigation was blocked in this environment; embedded tests used the exact local assets but replaced CSV fetch with local parsing and combined module bodies. Re-run standard browser test on your Mac or check the deployed page manually. No predictive model was trained.
+
+## Editorial UI regression — December 3, 2026
+
+- Existing `validate_data.py`: PASS. 273 matrix cells, 6,764 matches, 6,995 player rows, 373 entries, 94 titles, 653 surface groups, 229 played rivalries (75 Slam).
+- Existing `browser_test.py --embedded`: PASS in Chromium; all scripted assertions, including keyboard activation of curved network edges, passed, with no page errors. At 390px the document width was 390px.
+- Normal HTTP navigation: blocked by the execution environment (`ERR_BLOCKED_BY_ADMINISTRATOR`). Public GitHub Pages loading and cross-browser testing are not verified.
+- CSV files in the redesign are byte-identical to the original complete website package.
+
+## Centre Court narrative edition — December 4, 2026
+- Original archive and V2 audit: PASS; featured final score, 297 minutes and 218/204 points independently recomputed from match statistics.
+- Chromium embedded regression: PASS, including both quiz choices, story prompts, tournament tickets, featured match selection, existing linked views, keyboard interaction and Reset; no uncaught page errors. Mobile document width 390px.
+- External archive photograph deliberately blocked in embedded testing; local fallback rendered. Actual photo delivery, public GitHub Pages HTTP loading, and cross-browser compatibility remain unverified.
+
+## Motion & photography update (2026-12-04)
+- `python tests/validate_data.py`: PASS (273 cells, 94 titles, 229 played rivalries and 2019 Wimbledon score and points).
+- `python tests/browser_test.py --embedded`: PASS including seven player selectors, four venue selectors, active-state feedback, season playback advancing from 1986, pause stability, reset cancellation, motion toggle, existing linked-view regression tests and 390px mobile width.
+- Photo source pages and author/license metadata checked on Commons. The image binaries are not included: outbound Wikimedia requests are unavailable in this environment. Embedded tests explicitly blocked photo hosts, proving the fallback labels, court diagrams and functional controls render even when photos fail. Successful online image delivery has NOT been tested. The optional cache script has been syntax-checked but its network downloads must be run and checked by the team.
+- Direct HTTP browser test returned ERR_BLOCKED_BY_ADMINISTRATOR on localhost. GitHub Pages deployment has not been performed here. Embedded testing loaded the actual source and CSV text, not a deployed website.

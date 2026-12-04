@@ -36,3 +36,15 @@ if len(sys.argv)>1:
  print('Original archive: 57 files / 194996 matches / 49 fields / exact selected match-ID set / 94 selected Slam titles: PASS')
 print('V2 audit: 273 matrix cells, 6764 matches, 6995 player rows, 373 Slam entries, 94 titles, 653 surface groups, 229 played rivalries / 75 Slam: PASS')
 print('Player totals, peak ties, annual counts, surface weighted counts, key uniqueness: PASS')
+
+# The narrative opening uses actual points, reconstructed from serve and return totals.
+import csv
+from pathlib import Path
+with (Path(__file__).resolve().parents[1]/'data'/'rivalry_matches.csv').open() as stream:
+    match=next(r for r in csv.DictReader(stream) if r['match_id']=='2019-540_226')
+assert match['score']=='7-6(5) 1-6 7-6(4) 4-6 13-12(3)' and float(match['minutes'])==297
+w=float(match['w_1stWon'])+float(match['w_2ndWon'])
+l=float(match['l_1stWon'])+float(match['l_2ndWon'])
+assert w+float(match['l_svpt'])-l==204
+assert l+float(match['w_svpt'])-w==218
+print('2019 Wimbledon final score, duration and point totals: PASS')
